@@ -2,7 +2,7 @@
 
 <a href="assets/videos/statue_demo_colmap_vs_da3.mp4"><img src="assets/demo_statue.gif" alt="DA3-to-Gaussians 시연 영상 하이라이트" width="100%"></a>
 
-<p align="center">▶ <a href="assets/videos/statue_demo_colmap_vs_da3.mp4"><b>전체 시연 영상 보기 (1분 56초)</b></a> · Statue 장면에서 COLMAP → gsplat과 DA3 → gsplat 비교</p>
+<p align="center">▶ <a href="assets/videos/statue_demo_colmap_vs_da3.mp4"><b>전체 시연 영상 보기 (2분 57초)</b></a> · Statue 장면에서 COLMAP → gsplat과 DA3 → gsplat 비교</p>
 
 **COLMAP 없이 3D Gaussian Splatting 학습하기: Depth Anything 3 + gsplat**
 
@@ -15,8 +15,8 @@
 
 | 장면 | 이미지 수 | COLMAP → gsplat | **DA3 → gsplat (COLMAP-free)** | 차이 |
 |---|---:|---:|---:|---:|
-| Truck (Tanks&Temples) | 251 | 25.22 dB | **20.49 dB** | −4.73 dB |
-| Train (Tanks&Temples) | 301 | 21.94 dB | **18.55 dB** | −3.39 dB |
+| Truck (Tanks&Temples) | 251 | 25.37 dB | **20.49 dB** | −4.89 dB |
+| Train (Tanks&Temples) | 301 | 21.87 dB | **18.55 dB** | −3.32 dB |
 
 test PSNR, 30k step, `test_every=8` (Truck 32장, Train 38장 held-out).
 
@@ -26,17 +26,17 @@ test PSNR, 30k step, `test_every=8` (Truck 32장, Train 38장 held-out).
 
 ## 데모 영상
 
-두 모델 모두 같은 gsplat 설정(`default` strategy, 30k step)으로 학습했습니다. 왼쪽은 COLMAP 입력, 오른쪽은 DA3 출력만으로 학습한 결과입니다. 궤적은 각 모델의 카메라 좌표계에서 생성했기 때문에 두 영상의 프레임이 정확히 같은 시점은 아닙니다.
+두 모델 모두 같은 gsplat 설정(`default` strategy, 30k step)으로 학습했습니다. 왼쪽은 COLMAP 입력, 오른쪽은 DA3 출력만으로 학습한 결과입니다. 두 모델의 좌표계를 Sim(3)로 맞춰 매 프레임 같은 시점을 천천히 보여줍니다. GIF는 앞부분 14초이고, 전체 궤적은 아래 영상에 있습니다.
 
-**Truck** · 왼쪽 COLMAP (PSNR 25.22), 오른쪽 DA3 COLMAP-free (PSNR 20.49)
+**Truck** · 왼쪽 COLMAP (PSNR 25.37), 오른쪽 DA3 COLMAP-free (PSNR 20.49)
 
 ![Truck: COLMAP vs DA3](assets/demo_truck.gif)
 
-**Train** · 왼쪽 COLMAP (PSNR 21.94), 오른쪽 DA3 COLMAP-free (PSNR 18.55)
+**Train** · 왼쪽 COLMAP (PSNR 21.87), 오른쪽 DA3 COLMAP-free (PSNR 18.55)
 
 ![Train: COLMAP vs DA3](assets/demo_train.gif)
 
-원본 화질 영상: [Truck](assets/videos/truck_colmap_vs_da3.mp4) · [Train](assets/videos/train_colmap_vs_da3.mp4)
+전체 궤적 영상: [Truck (24초)](assets/videos/truck_colmap_vs_da3.mp4) · [Train (29초)](assets/videos/train_colmap_vs_da3.mp4)
 
 ---
 
@@ -49,7 +49,7 @@ gsplat의 test view #5를 각 설정으로 렌더링한 결과입니다(30k step
 | 정답 (GT) | ① COLMAP 기준선 |
 |:---:|:---:|
 | ![GT](assets/compare/truck_v5_gt.jpg) | ![COLMAP](assets/compare/truck_single_v5.jpg) |
-| test view #5 | K: COLMAP / 포즈: COLMAP / 포인트: COLMAP<br>**PSNR 25.22 · SSIM 0.879 · LPIPS 0.098** |
+| test view #5 | K: COLMAP / 포즈: COLMAP / 포인트: COLMAP<br>**PSNR 25.37 · SSIM 0.879 · LPIPS 0.097** |
 
 | ② DA3 포즈 | ③ DA3 포즈 + DA3 포인트 (conf 필터) |
 |:---:|:---:|
@@ -66,7 +66,7 @@ gsplat의 test view #5를 각 설정으로 렌더링한 결과입니다(30k step
 | 정답 (GT) | COLMAP 기준선 | COLMAP-free (DA3 전체) |
 |:---:|:---:|:---:|
 | ![GT](assets/compare/train_v5_gt.jpg) | ![COLMAP](assets/compare/train_colmap_v5.jpg) | ![COLMAP-free](assets/compare/train_colmapfree_182k_v5.jpg) |
-| test view #5 | **PSNR 21.94 · SSIM 0.811 · LPIPS 0.162** | **PSNR 18.55 · SSIM 0.592 · LPIPS 0.314** |
+| test view #5 | **PSNR 21.87 · SSIM 0.810 · LPIPS 0.163** | **PSNR 18.55 · SSIM 0.592 · LPIPS 0.314** |
 
 수치는 각 설정의 test 전체 평균이며, 이미지 한 장에 대한 값이 아닙니다.
 
@@ -76,19 +76,19 @@ gsplat의 test view #5를 각 설정으로 렌더링한 결과입니다(30k step
 
 | # | 설정 | K | 포즈 | 포인트 | PSNR ↑ | SSIM ↑ | LPIPS ↓ | Gaussians | PSNR @7k |
 |---|---|---|---|---|---:|---:|---:|---:|---:|
-| ① | COLMAP 기준선 (`truck_single`) | COLMAP | COLMAP | COLMAP | **25.22** | **0.879** | **0.098** | 2.55M | 23.76 |
-| ② | DA3 포즈 (`truck_da3pose`) | COLMAP | DA3 | COLMAP | 21.05 | 0.688 | 0.205 | 2.18M | 20.49 |
+| ① | COLMAP 기준선 (`truck_single`) | COLMAP | COLMAP | COLMAP | **25.37** | **0.879** | **0.097** | 2.55M | 23.73 |
+| ② | DA3 포즈 (`truck_da3pose`) | COLMAP | DA3 | COLMAP | 21.05 | 0.688 | 0.205 | 2.17M | 20.47 |
 | ③ | DA3 포즈 + 포인트, conf 필터 (`truck_da3full_136k`) | COLMAP | DA3 | DA3 | 18.81 | 0.626 | 0.265 | 1.39M | 18.29 |
 | ④ | DA3 포즈 + 포인트 (`truck_da3nofilter_136k`) | COLMAP | DA3 | DA3 | 20.61 | 0.677 | 0.214 | 2.19M | 20.11 |
 | ⑤ | **COLMAP-free** (`truck_colmapfree_136k`) | DA3 | DA3 | DA3 | 20.49 | 0.675 | 0.217 | 2.15M | 20.04 |
 
-- 품질 손실의 대부분은 **포즈 교체(① → ②, −4.17 dB)** 에서 생깁니다. intrinsic과 초기 포인트까지 DA3로 바꿔도(② → ⑤) 추가 손실은 0.56 dB입니다.
+- 품질 손실의 대부분은 **포즈 교체(① → ②, −4.33 dB)** 에서 생깁니다. intrinsic과 초기 포인트까지 DA3로 바꿔도(② → ⑤) 추가 손실은 0.56 dB입니다.
 - ④와 ⑤의 차이가 0.13 dB로 작아서, intrinsic을 DA3 예측값으로 바꿔도 손실은 거의 없었습니다.
 - 초기 포인트는 confidence 필터를 쓰지 않은 쪽(④)이 필터를 쓴 쪽(③)보다 1.80 dB 높았습니다. Gaussian 수도 1.39M에서 2.19M으로 늘었습니다. 원인은 아직 분석하지 않았습니다.
 - DA3 포인트 수는 비교를 위해 COLMAP sparse point 수와 맞췄습니다(Truck 136,029개, Train 182,686개).
 - 2-GPU로 학습한 COLMAP 기준선(`truck`)은 PSNR 23.73으로, 단일 GPU 결과(①)를 기준으로 썼습니다.
 
-> **수정 (2026-12-16)**: ③ ④ ⑤와 Train COLMAP-free는 초기 포인트 오류를 고치고 다시 학습한 결과입니다. DA3 depth는 z-depth(광축 방향 거리)인데, 처음에는 카메라에서 점까지의 직선거리로 보고 포인트를 만들었습니다. 수정 전 PSNR은 ③ 17.19, ④ 20.25, ⑤ 20.28, Train 18.30이었습니다. ①과 ②는 DA3 포인트를 쓰지 않아 다시 학습하지 않았습니다. 재학습 때는 gsplat이 더 최신 버전이었으므로 ①·②와의 작은 차이에는 그 영향이 섞였을 수 있습니다. Statue 실험은 처음부터 z-depth로 계산해 영향이 없습니다.
+> **수정 (2026-12-16)**: ③ ④ ⑤와 Train COLMAP-free는 초기 포인트 오류를 고치고 다시 학습한 결과입니다. DA3 depth는 z-depth(광축 방향 거리)인데, 처음에는 카메라에서 점까지의 직선거리로 보고 포인트를 만들었습니다. 수정 전 PSNR은 ③ 17.19, ④ 20.25, ⑤ 20.28, Train 18.30이었습니다. ①, ②와 Train COLMAP 기준선은 이 오류와 무관하지만, gsplat 버전을 `512d366b`로 통일하려고 함께 다시 학습했습니다(이전 버전 결과: ① 25.22, ② 21.05, Train 21.94). Statue 실험은 처음부터 z-depth로 계산해 영향이 없습니다.
 
 원본 수치: [`results/gsplat/*/val_step29999.json`](results/gsplat)
 
@@ -111,7 +111,7 @@ gsplat의 test view #5를 각 설정으로 렌더링한 결과입니다(30k step
 
 ### 렌더링 영상 (24장 · 50장)
 
-왼쪽부터 **COLMAP · DA3 디코더 방식 · DA3 Ray 방식**. 궤적은 각 모델 좌표계의 카메라 위치로 gsplat이 만든 것이라, 세 영상의 프레임이 정확히 같은 시점은 아닙니다.
+왼쪽부터 **COLMAP · DA3 디코더 방식 · DA3 Ray 방식**. 세 모델의 좌표계를 Sim(3)로 맞춰 매 프레임 같은 시점을 18초에 걸쳐 보여줍니다(`scripts/04_statue_3dgs/render_compare.py`). 중간중간 화면이 뿌옇게 가려지는 것은 카메라 가까이에 떠 있는 Gaussian 때문입니다.
 
 **24장**
 
@@ -219,7 +219,7 @@ intrinsic까지 DA3 예측값을 원본 해상도로 환산해 쓰고, Sim(3) �
 | DA3 디코더 | 50 | **2.73** | 0.49 | 0.29 |
 | DA3 Ray | 50 | 3.04 | 0.38 | 0.33 |
 
-- DA3는 50장에서도 3초 안에 끝나 COLMAP보다 약 10배 빠르고, 포즈 오차는 COLMAP보다 약 10배 큽니다(회전 0.3–0.5°). 디코더 방식과 Ray 방식은 비슷한 수준입니다.
+- DA3는 50장에서도 3초 안에 끝나 COLMAP보다 약 9–10배 빠르고(12장은 1.6–2.3배, 24장은 4.2–4.8배), 포즈 오차는 COLMAP보다 약 10배 큽니다(회전 0.3–0.5°). 디코더 방식과 Ray 방식은 비슷한 수준입니다.
 - **처음 기록했던 Ray 방식의 회전 오차 171°는 평가 코드의 버그였습니다.** DA3의 `Prediction.extrinsics`는 두 방식 모두 월드→카메라(W2C) 행렬인데, `pose_eval.py`가 Ray 방식 결과만 카메라→월드(C2W)로 읽고 있었습니다. 두 방식의 원본 행렬끼리 직접 비교하면 회전 차이가 0.35–0.47°로 거의 같습니다. 수정한 코드: [`scripts/03_pose_eval/pose_eval.py`](scripts/03_pose_eval/pose_eval.py)
 
 → `scripts/03_pose_eval/`, 결과 [`results/statue_pose/`](results/statue_pose)
@@ -235,7 +235,7 @@ intrinsic까지 DA3 예측값을 원본 해상도로 환산해 쓰고, Sim(3) �
 |---|---|
 | GPU | NVIDIA RTX 5090 32GB × 2 (학습은 단일 GPU) |
 | Docker 이미지 | `pytorch/pytorch:2.11.0-cuda12.8-cudnn9-devel` (두 컨테이너 공통, `--gpus all --shm-size 16g`) |
-| gsplat | [nerfstudio-project/gsplat](https://github.com/nerfstudio-project/gsplat) @ `bf302ef5` (③ ④ ⑤와 Train COLMAP-free 재학습은 `512d366b`), 수정 없음 |
+| gsplat | [nerfstudio-project/gsplat](https://github.com/nerfstudio-project/gsplat) @ `512d366b` (Truck · Train), `bf302ef5` (Statue, 2-GPU `truck`), 수정 없음 |
 | Depth Anything 3 | [ByteDance-Seed/Depth-Anything-3](https://github.com/ByteDance-Seed/Depth-Anything-3) @ `3fe327a` + [`patches/depth-anything-3.patch`](patches/depth-anything-3.patch) |
 | DA3 모델 | `DA3NESTED-GIANT-LARGE-1.1`, `process_res=480`, `upper_bound_resize` |
 | 데이터 | Tanks&Temples Truck / Train (3DGS 배포본), Statue (합성, GT 카메라 포함) |
