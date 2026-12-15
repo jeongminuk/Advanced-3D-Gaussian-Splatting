@@ -1,0 +1,19 @@
+{
+  "scene": "train",
+  "context_views": 12,
+  "sampler": "fps",
+  "posed": true,
+  "H": 266,
+  "W": 476,
+  "n_gaussians": 1519392,
+  "context": {
+    "PSNR": 17.086,
+    "SSIM": 0.445,
+    "LPIPS": 0.2814
+  },
+  "test": {
+    "PSNR": 14.551,
+    "SSIM": 0.3991,
+    "LPIPS": 0.413
+  }
+}

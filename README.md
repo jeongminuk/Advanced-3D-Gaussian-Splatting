@@ -174,16 +174,24 @@ gsplat의 test view #5를 각 설정으로 렌더링한 결과입니다(30k step
 - DA3 공식 예제를 돌려 출력(extrinsic, intrinsic, depth, conf, Gaussian)의 구조와 좌표계를 확인했습니다. → `scripts/01_da3_feedforward/control.py`, `diag.py`, `sweep.py`, `sanity_check*.py`
 
 ### 2. DA3 feed-forward 3DGS를 그대로 쓰기 (7/29–31)
-DA3의 GS head가 바로 내놓는 Gaussian을 pose-free로 렌더링해 held-out 뷰에서 평가했습니다. 입력 뷰를 2장에서 128장까지 늘려도 PSNR이 12 dB 근처에서 멈췄고, VRAM은 뷰 수에 비례해 늘어 180장에서 OOM이 났습니다(RTX 5090 32GB). 그대로는 장면 단위 복원에 쓰기 어렵다고 보고, DA3를 **학습 기반 gsplat의 입력 생성기**로 쓰는 방향으로 바꿨습니다.
+DA3의 GS head가 바로 내놓는 Gaussian을 학습 없이 렌더링해 held-out 뷰 32장에서 평가했습니다(Truck, 476×266). COLMAP 포즈를 입력으로 준 경우와 pose-free를 모두 쟀습니다. 두 방식 모두 입력 48–64장에서 PSNR이 약 19 dB로 포화했고, 그보다 늘려도 좋아지지 않았습니다. VRAM은 뷰 수에 비례해 늘어 180장에서 OOM이 났습니다(RTX 5090 32GB). 전체 뷰를 활용하기 어렵다고 보고, DA3를 **학습 기반 gsplat의 입력 생성기**로 쓰는 방향으로 진행했습니다.
 
-| 입력 뷰 | 2 | 8 | 24 | 48 | 128 | 180 |
-|---|---:|---:|---:|---:|---:|---:|
-| PSNR (dB) | 10.05 | 10.19 | 11.72 | 11.94 | 11.66 | OOM |
-| peak VRAM (GB) | 7.4 | 9.3 | 10.6 | 14.1 | 25.8 | – |
+| 입력 뷰 | 2 | 8 | 12 | 24 | 48 | 64 | 128 | 180 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| PSNR (dB), pose-free | 11.86 | 15.06 | 16.30 | 18.14 | 19.06 | 18.91 | 18.60 | OOM |
+| PSNR (dB), COLMAP 포즈 입력 | 12.02 | 15.06 | 16.59 | 18.20 | 18.78 | 18.82 | 18.64 | OOM |
+| peak VRAM (GB) | 7.4 | 9.2 | 9.4 | 10.5 | 13.9 | 16.3 | 25.7 | – |
+
+> **수정 (2026-12-15)**: 처음에 기록했던 "12 dB 근처에서 멈춘다"는 결과는 평가 코드의 오류였습니다.
+> - **scale 불일치**: Nested 모델은 depth와 extrinsics에만 metric `scale_factor`를 곱하고 Gaussian에는 곱하지 않습니다. 이를 맞추지 않고 렌더링했습니다.
+> - **intrinsic 해상도 불일치**: `cameras.bin`은 원본 해상도(1957×1091) 기준인데 이미지는 그 절반이라, DA3에 넣은 COLMAP focal이 약 2배였습니다.
+> - 이전 표는 pose-free라고 적었지만 실제로는 COLMAP 포즈를 입력한 결과였습니다.
+>
+> 수정한 공통 코드는 `gs_eval_common.py`입니다. 3번 이후의 gsplat 학습 실험은 GS head와 COLMAP intrinsic 입력을 쓰지 않아 영향이 없습니다. `diag.py`, `sweep.py`, `sanity_check*.py`, `view_24.py`, `export_ply_48.py`는 당시 기록으로 남겨 두었으며 이 오류가 그대로 있습니다. 180장 OOM은 같은 GPU에서 다른 작업이 약 4 GB를 쓰는 상태에서 잰 결과입니다.
 
 <img src="assets/da3_feedforward.gif" width="480" alt="DA3 feed-forward Gaussian (24 views, pose-free)">
 
-→ `scripts/01_da3_feedforward/view_scaling_eval.py`, `eval_posefree.py`, `posefree_24.py`, 결과 [`results/da3_feedforward/`](results/da3_feedforward)
+→ `scripts/01_da3_feedforward/gs_eval_common.py`, `view_scaling_eval.py`, `eval_posefree.py`, `eval_da3*.py`, `posefree_24.py`, 결과 [`results/da3_feedforward/`](results/da3_feedforward)
 
 ### 3. 포즈만 DA3로 교체 (7/31)
 Truck 251장 전체를 DA3에 한 번에 넣어 포즈를 예측하고, Umeyama Sim(3)로 COLMAP 좌표계에 정렬한 뒤 `images.bin`만 교체했습니다. → `predict_all_poses.py`, `make_da3_colmap.py` (설정 ②)

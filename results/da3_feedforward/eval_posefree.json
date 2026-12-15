@@ -1,0 +1,19 @@
+{
+  "scene": "truck",
+  "context_views": 24,
+  "sampler": "uniform",
+  "posed": false,
+  "H": 266,
+  "W": 476,
+  "n_gaussians": 3038784,
+  "context": {
+    "PSNR": 18.867,
+    "SSIM": 0.581,
+    "LPIPS": 0.2559
+  },
+  "test": {
+    "PSNR": 18.137,
+    "SSIM": 0.5483,
+    "LPIPS": 0.2856
+  }
+}
