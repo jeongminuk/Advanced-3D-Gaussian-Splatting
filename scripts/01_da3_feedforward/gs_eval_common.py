@@ -121,6 +121,18 @@ class GSModel:
         E[:, :3, 3] *= scale
         self._cam = {"w2c": E, "K": kw["intrinsics"][0].detach().float().cpu().numpy()}
 
+    def _check_inputs(self, extr, K_in):
+        """입력 카메라가 DA3 예측과 크게 다르면 경고 출력 (focal 해상도, W2C/C2W 혼동 등)."""
+        ratio = K_in[0, 0] / self._cam["K"][:, 0, 0].mean()
+        if abs(ratio - 1) > 0.1:
+            print(f"[경고] 입력 focal이 DA3 예측의 {ratio:.2f}배입니다. K의 기준 해상도를 확인하세요.")
+        cam = self._cam["w2c"]
+        rel = apply_sim3(np.asarray(extr), fit_sim3(np.asarray(extr), cam))[:, :3, :3]
+        cos = (np.einsum("nij,nij->n", rel, cam[:, :3, :3]) - 1) / 2
+        err = np.degrees(np.arccos(np.clip(cos, -1, 1))).mean()
+        if err > 2:
+            print(f"[경고] 입력 포즈와 DA3 예측의 회전 차이가 평균 {err:.1f}°입니다. W2C인지, K가 맞는지 확인하세요.")
+
     def infer(self, files, extr=None, intr=None, process_res=480):
         """반환: gaussians, Gaussian 좌표계의 입력 카메라 w2c, 렌더링 K, (H, W)"""
         kw = {} if extr is None else {"extrinsics": extr, "intrinsics": intr}
@@ -128,6 +140,8 @@ class GSModel:
             image=list(files), infer_gs=True, process_res=process_res,
             process_res_method="upper_bound_resize", **kw)
         H, W = pred.processed_images.shape[1:3]
+        if extr is not None:
+            self._check_inputs(extr, np.asarray(pred.intrinsics)[0])
         # 포즈를 줬으면 입력 K(처리 해상도로 환산됨), 안 줬으면 DA3가 예측한 K의 평균
         K = self._cam["K"].mean(0) if extr is None else np.asarray(pred.intrinsics)[0]
         return pred.gaussians, self._cam["w2c"], K, (H, W)

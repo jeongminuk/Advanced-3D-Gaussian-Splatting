@@ -10,11 +10,12 @@ bilateral_grid_shape: !!python/tuple
 - 16
 - 16
 - 8
+cache_images: false
 camera_model: pinhole
 ckpt: null
 color_correct_method: affine
 compression: null
-data_dir: /workspace/data/truck_colmapfree_136k
+data_dir: /workspace/data/truck_colmapfree_136k_zfix
 data_factor: 1
 data_type: colmap
 depth_lambda: 0.01
@@ -65,8 +66,8 @@ ppisp_use_controller: true
 quats_lr: 0.001
 random_bkgd: false
 render_traj_path: interp
-result_dir: ./results/truck_colmapfree_136k
-save_ply: true
+result_dir: ./results/truck_colmapfree_136k_zfix
+save_ply: false
 save_steps:
 - 7000
 - 30000

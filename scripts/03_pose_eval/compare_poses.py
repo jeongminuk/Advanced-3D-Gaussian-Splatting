@@ -59,10 +59,8 @@ def main():
         ddir = os.path.join(args.da3_exp, f"da3_{N}{args.da3_suffix}")
         npy = os.path.join(ddir, "pred_extrinsics.npy")
         if os.path.exists(npy):
-            # NOTE: the ray path's poses are NOT fixable by any axis flip
-            # (verified by find_world.py: best residual ~95 deg, det=-1).
-            # So we report raw ray poses as-is -- no flip -- which is the
-            # honest measure of the ray path's pose quality on this data.
+            # Both DA3 pose heads output W2C in the OpenCV frame, same as COLMAP,
+            # so no axis flip is needed (load_da3_poses inverts W2C -> C2W).
             est = load_da3_poses(npy, os.path.join(ddir, "names.txt"),
                                  source=args.da3_source)
             r = match_and_evaluate(est, gt, scene_extent=extent)

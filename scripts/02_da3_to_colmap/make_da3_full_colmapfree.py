@@ -66,6 +66,9 @@ with torch.no_grad():
             xy_ray, c2w_all[i][None,None].expand(H,W,4,4),
             intr_n[i][None,None].expand(H,W,3,3))
         dep = torch.from_numpy(depth[i]).float().to(dev)[...,None]
+        # DA3 depth는 z-depth이고 dirs는 단위벡터이므로, ||K^-1 [u,v,1]||를 곱해 광선 거리로 바꾼다
+        _r = torch.cat([xy_ray, torch.ones_like(xy_ray[..., :1])], -1) @ torch.linalg.inv(intr_n[i]).T
+        dep = dep * _r.norm(dim=-1, keepdim=True)
         pts_list.append((org + dirs*dep).reshape(-1,3).cpu().numpy())
 pts = np.concatenate(pts_list).astype(np.float64)
 cols = imgs.reshape(-1,3)

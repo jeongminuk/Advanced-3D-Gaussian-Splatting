@@ -5,12 +5,10 @@ extrinsics for pose evaluation. DA3's pose is an OPTIONAL output
 (output.extrinsics); we pull it straight from the Prediction object.
 
 IMPORTANT (see da3.py):
-  - camera_decoder path (use_ray_pose=False, default):
-        output.extrinsics = affine_inverse(c2w)  => stored as W2C
-  - ray path (use_ray_pose=True):
-        output.extrinsics is already C2W
-  We just save the raw tensor + the source tag; pose_eval.load_da3_poses
-  converts to C2W using the matching `source`.
+  output.extrinsics is W2C for BOTH paths (camera decoder and use_ray_pose=True).
+  The "# w2c -> c2w" comment on the ray path in da3.py is reversed.
+  We save the raw W2C tensor + the source tag; pose_eval.load_da3_poses
+  inverts it to C2W the same way for both.
 
 Example:
   python run_da3_pose.py \
